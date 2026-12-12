@@ -1,6 +1,7 @@
 
 baseURL = "https://kanoe.studio/"
 languageCode = "ja"
+hasCJKLanguage = true
 title = "Kanoe Studio"
 theme = "hugo-theme-prav"
 relativeurls = false
@@ -44,3 +45,27 @@ googleanalytics = "G-NJQNHG9JTZ"
     [markup.goldmark]
         [markup.goldmark.renderer]
             unsafe = true
+
+[outputFormats]
+    [outputFormats.LLMS]
+        mediaType = "text/plain"
+        baseName = "llms"
+        isPlainText = true
+        notAlternative = true
+
+[outputs]
+    home = ["HTML", "RSS", "LLMS"]
+
+[related]
+    includeNewer = true
+    threshold = 50
+    toLower = false
+    [[related.indices]]
+        name = "tags"
+        weight = 100
+    [[related.indices]]
+        name = "categories"
+        weight = 80
+    [[related.indices]]
+        name = "date"
+        weight = 10

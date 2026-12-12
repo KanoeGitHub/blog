@@ -1,0 +1,43 @@
+.breadcrumb {
+    font-size: 0.85em;
+    color: #555;
+    padding: 0.75em 0 0.25em;
+    font-family: "Fira Sans Condensed", sans-serif;
+}
+
+.breadcrumb .sep {
+    margin: 0 0.35em;
+    color: #888;
+}
+
+.article-dates {
+    padding-top: 0.75em;
+}
+
+.article-dates .updated-date {
+    color: #666;
+}
+
+.related-posts {
+    margin: 2em 0 1em;
+    padding-top: 1em;
+    border-top: 1px solid #ccc;
+}
+
+.related-posts h2 {
+    font-size: 1.3em;
+    margin-bottom: 0.5em;
+}
+
+.related-posts ul {
+    padding-left: 1.2em;
+}
+
+.related-posts li {
+    margin: 0.4em 0;
+}
+
+.related-posts time {
+    font-size: 0.85em;
+    color: #666;
+}

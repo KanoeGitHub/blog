@@ -1,0 +1,100 @@
+{{- $descText := .Site.Params.Tagline -}}
+{{- if .Description -}}
+  {{- $descText = .Description -}}
+{{- else if and .IsPage .Summary -}}
+  {{- $descText = .Summary | plainify | replaceRE "\\s+" " " | replaceRE "^ | $" "" | truncate 140 -}}
+{{- end -}}
+
+{{- $imageLink := "" -}}
+{{- if .Params.images -}}
+  {{- $imageLink = index .Params.images 0 -}}
+{{- else if .Params.previewimage -}}
+  {{- $imageLink = .Params.previewimage -}}
+{{- else if .Site.Params.images -}}
+  {{- $imageLink = index .Site.Params.images 0 -}}
+{{- else -}}
+  {{- $imageLink = .Site.Params.authorImgPath -}}
+{{- end -}}
+{{- if and .File .File.Dir -}}
+  {{- if and (not (hasPrefix $imageLink "/")) (not (hasPrefix $imageLink "http")) -}}
+    {{- $imageLink = path.Join .File.Dir $imageLink -}}
+  {{- end -}}
+{{- end -}}
+{{- $imageURL := $imageLink | absURL -}}
+
+{{- $sameAs := slice -}}
+{{- with .Site.Params.social.github }}{{- $sameAs = $sameAs | append . -}}{{- end -}}
+{{- with .Site.Params.social.twitter }}{{- $sameAs = $sameAs | append . -}}{{- end -}}
+
+{{- $author := dict "@type" "Person" "name" .Site.Params.author "url" ("about/" | absURL) -}}
+{{- if gt (len $sameAs) 0 -}}
+  {{- $author = merge $author (dict "sameAs" $sameAs) -}}
+{{- end -}}
+
+{{- if .IsHome -}}
+  {{- $website := dict
+    "@context" "https://schema.org"
+    "@type" "WebSite"
+    "name" .Site.Title
+    "url" .Site.BaseURL
+    "description" .Site.Params.Tagline
+    "inLanguage" (.Site.LanguageCode | default "ja")
+    "author" $author
+  -}}
+<script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
+{{- else if .IsPage -}}
+  {{- if eq .Section "posts" -}}
+    {{- $publisher := dict
+      "@type" "Person"
+      "name" .Site.Params.author
+      "url" .Site.BaseURL
+      "image" (.Site.Params.authorImgPath | absURL)
+    -}}
+    {{- $post := dict
+      "@context" "https://schema.org"
+      "@type" "BlogPosting"
+      "headline" .Title
+      "description" $descText
+      "image" $imageURL
+      "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+      "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+      "inLanguage" (.Site.LanguageCode | default "ja")
+      "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+      "author" $author
+      "publisher" $publisher
+    -}}
+    {{- with .Params.tags -}}
+      {{- $post = merge $post (dict "keywords" (delimit . ", ")) -}}
+    {{- end -}}
+    {{- with .Params.categories -}}
+      {{- $post = merge $post (dict "articleSection" (index . 0)) -}}
+    {{- end -}}
+<script type="application/ld+json">{{ $post | jsonify | safeJS }}</script>
+  {{- else -}}
+    {{- $webpage := dict
+      "@context" "https://schema.org"
+      "@type" "WebPage"
+      "name" .Title
+      "url" .Permalink
+      "description" $descText
+      "inLanguage" (.Site.LanguageCode | default "ja")
+    -}}
+<script type="application/ld+json">{{ $webpage | jsonify | safeJS }}</script>
+  {{- end -}}
+
+  {{- $items := slice (dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" .Site.BaseURL) -}}
+  {{- $pos := 2 -}}
+  {{- if and (eq .Section "posts") .Params.categories -}}
+    {{- $cat := index .Params.categories 0 -}}
+    {{- $catURL := printf "categories/%s/" ($cat | urlize) | absURL -}}
+    {{- $items = $items | append (dict "@type" "ListItem" "position" $pos "name" $cat "item" $catURL) -}}
+    {{- $pos = 3 -}}
+  {{- end -}}
+  {{- $items = $items | append (dict "@type" "ListItem" "position" $pos "name" .Title "item" .Permalink) -}}
+  {{- $breadcrumb := dict
+    "@context" "https://schema.org"
+    "@type" "BreadcrumbList"
+    "itemListElement" $items
+  -}}
+<script type="application/ld+json">{{ $breadcrumb | jsonify | safeJS }}</script>
+{{- end -}}

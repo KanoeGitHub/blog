@@ -1,0 +1,28 @@
+# {{ .Site.Title }}
+
+> {{ .Site.Params.Tagline }}
+
+- URL: {{ .Site.BaseURL }}
+- Author: {{ .Site.Params.Author }}
+- Language: {{ .Site.LanguageCode | default "ja" }}
+- RSS: {{ "index.xml" | absURL }}
+- Sitemap: {{ "sitemap.xml" | absURL }}
+
+## Key Pages
+
+- [Articles]({{ "posts/" | absURL }})
+- [Tags]({{ "tags/" | absURL }})
+- [About]({{ "about/" | absURL }})
+- [Develop]({{ "develop/" | absURL }})
+
+## Categories
+{{ range .Site.Taxonomies.categories.ByCount }}{{ if gt .Count 0 }}
+- [{{ .Name }}]({{ printf "categories/%s/" (.Name | urlize) | absURL }}) ({{ .Count }}){{ end }}{{ end }}
+
+## Posts
+{{ $posts := where .Site.RegularPages "Section" "posts" }}{{ range $posts.ByDate.Reverse }}
+{{- $summary := .Description -}}
+{{- if not $summary -}}
+  {{- $summary = .Summary | plainify | replaceRE "\\s+" " " | replaceRE "^ | $" "" | truncate 140 -}}
+{{- end }}
+- [{{ .Title }}]({{ .Permalink }}) ({{ .Date.Format "2006-01-02" }}){{ with $summary }}: {{ . }}{{ end }}{{ end }}
